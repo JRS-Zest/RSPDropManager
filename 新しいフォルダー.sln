@@ -1,0 +1,24 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RSPDropManagerApp", "RSPDropManagerApp\RSPDropManagerApp.csproj", "{B46037D0-0748-9A3B-5A23-DED95F444D93}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{B46037D0-0748-9A3B-5A23-DED95F444D93}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B46037D0-0748-9A3B-5A23-DED95F444D93}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B46037D0-0748-9A3B-5A23-DED95F444D93}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B46037D0-0748-9A3B-5A23-DED95F444D93}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {1706D432-4A11-4451-9325-D87423278A7C}
+	EndGlobalSection
+EndGlobal

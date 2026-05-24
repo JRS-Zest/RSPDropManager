@@ -1,0 +1,238 @@
+<Window x:Class="RSPDropManagerApp.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="clr-namespace:RSPDropManagerApp.Converters"
+        Title="RSP Drop Manager" Height="700" Width="900" MinWidth="900" MinHeight="700" Icon="pack://application:,,,/2.ico">
+    <Window.Resources>
+        <SolidColorBrush x:Key="AccentBrush" Color="#FF2196F3" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF1976D2" />
+        <SolidColorBrush x:Key="NeutralBrush" Color="#FFEEEEEE" />
+        <Style TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ButtonBrush}" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="Padding" Value="8,4" />
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontFamily" Value="Segoe UI" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="6">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource ButtonHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.98" ScaleY="0.98" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Background" Value="{DynamicResource ButtonDisabledBrush}" />
+                                <Setter Property="Foreground" Value="{DynamicResource ButtonDisabledForegroundBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+    <Grid Margin="6">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/><!-- notice area -->
+            <RowDefinition Height="Auto"/><!-- Profiles dropdown -->
+            <RowDefinition Height="Auto"/><!-- Buttons -->
+            <RowDefinition Height="Auto"/><!-- Search (+ EventLog) -->
+            <RowDefinition Height="*"/><!-- Main pane -->
+        </Grid.RowDefinitions>
+
+        <!-- Compact one-line notice (moved to second) -->
+        <Border Grid.Row="1" HorizontalAlignment="Stretch" Background="#E8F4FF" BorderBrush="#FFB0CFF0" BorderThickness="1" CornerRadius="4" Padding="6" Margin="0,0,0,6">
+            <TextBlock FontSize="15" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" HorizontalAlignment="Left" TextAlignment="Left" Foreground="#1F4F8A">
+                「-」アイテムを非表示にする / 「+」アイテムを表示にする / 「T」アイテムを表示して通知する(音を鳴らす)
+            </TextBlock>
+        </Border>
+
+        <!-- Profiles dropdown (moved to top) -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,6" VerticalAlignment="Center" HorizontalAlignment="Center">
+            <TextBlock Text="現在選択中" VerticalAlignment="Center" Margin="0,0,8,0" />
+            <ComboBox x:Name="ProfileCombo" Width="260" SelectionChanged="ProfileCombo_SelectionChanged" />
+            <TextBlock Text="（個別ファイルは最大10件）" VerticalAlignment="Center" Margin="8,0,0,0" Foreground="#FF909090" FontSize="12" />
+        </StackPanel>
+
+        <!-- Buttons panel -->
+        <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,6,0,6" VerticalAlignment="Center">
+            <TextBlock Text="一括切り替え" VerticalAlignment="Center" Margin="0,0,10,0" FontWeight="SemiBold" />
+
+            <!-- - group as single buttons (framed) -->
+            <Border CornerRadius="6" BorderBrush="#FFB0BEC5" BorderThickness="1" Background="#FFF8FAFC" Padding="6" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnMinusShown" Content="表示中のみ [ - ]" Click="BtnMinusShown_Click" Margin="0,0,6,0" />
+                    <Button x:Name="BtnMinusAll" Content="全て [ - ]" Click="BtnMinusAll_Click" />
+                </StackPanel>
+            </Border>
+
+            <!-- + group (framed) -->
+            <Border CornerRadius="6" BorderBrush="#FFB0BEC5" BorderThickness="1" Background="#FFF8FAFC" Padding="6" Margin="0,0,8,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnPlusShown" Content="表示中のみ [ + ]" Click="BtnPlusShown_Click" Margin="0,0,6,0" />
+                    <Button x:Name="BtnPlusAll" Content="全て [ + ]" Click="BtnPlusAll_Click" />
+                </StackPanel>
+            </Border>
+
+            <!-- T group (framed) -->
+            <Border CornerRadius="6" BorderBrush="#FFB0BEC5" BorderThickness="1" Background="#FFF8FAFC" Padding="6" Margin="0,0,12,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="BtnTShown" Content="表示中のみ [ T ]" Click="BtnTShown_Click" Margin="0,0,6,0" />
+                    <Button x:Name="BtnTAll" Content="全て [ T ]" Click="BtnTAll_Click" />
+                </StackPanel>
+            </Border>
+
+            <!-- Save -->
+            <Button x:Name="BtnSave" Content="変更を保存" Click="BtnSave_Click" Margin="12,0,0,0" />
+        </StackPanel>
+
+        <!-- Search + EventLog (EventLog moved to right of search) -->
+        <Grid Grid.Row="3" Margin="0,0,0,6">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Orientation="Horizontal" Grid.Row="0" Grid.Column="0">
+                <TextBox x:Name="SearchBox" Width="250" Height="24" TextChanged="SearchBox_TextChanged"/>
+                <Button Content="検索" Click="SearchButton_Click" Margin="6,0,0,0"/>
+            </StackPanel>
+            <Popup x:Name="SuggestPopup" PlacementTarget="{Binding ElementName=SearchBox}" Placement="Bottom" StaysOpen="False" AllowsTransparency="True" Grid.Row="1" Grid.Column="0">
+                <Border Background="White" BorderBrush="#FFAAAAAA" BorderThickness="1" CornerRadius="2">
+                    <ListBox x:Name="SuggestList" Width="300" MaxHeight="200" ScrollViewer.VerticalScrollBarVisibility="Auto" MouseDoubleClick="SuggestList_MouseDoubleClick" SelectionChanged="SuggestList_SelectionChanged" />
+                </Border>
+            </Popup>
+            <Grid Grid.Row="0" Grid.Column="1" Height="24" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <!-- Actual event text -->
+                <TextBlock x:Name="EventLogText" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" Text="" />
+                <!-- Placeholder shown when EventLogText is empty -->
+                <TextBlock Text="EventLog" Foreground="#FFB0B0B0" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock.Style>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Text, ElementName=EventLogText}" Value="">
+                                    <Setter Property="Visibility" Value="Visible" />
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TextBlock.Style>
+                </TextBlock>
+            </Grid>
+        </Grid>
+
+        <!-- Main pane: categories and items -->
+        <Grid Grid.Row="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="8"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <ListView x:Name="CategoryList" Grid.Column="0" SelectionChanged="CategoryList_SelectionChanged" ScrollViewer.VerticalScrollBarVisibility="Auto" ScrollViewer.HorizontalScrollBarVisibility="Disabled" SelectionMode="Single" Padding="0" Margin="0" BorderThickness="0" Background="Transparent">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="" Width="240" DisplayMemberBinding="{Binding}" />
+                    </GridView>
+                </ListView.View>
+            </ListView>
+
+            <Grid Grid.Column="2">
+                <Grid.Resources>
+                    <converters:CharEqualsConverter x:Key="CharEq" />
+                    <Style TargetType="ToggleButton" x:Key="StateToggleStyle">
+                        <Setter Property="Width" Value="28" />
+                        <Setter Property="Height" Value="24" />
+                        <Setter Property="Margin" Value="0,0,4,0" />
+                        <Setter Property="FontSize" Value="12" />
+                        <Setter Property="Foreground" Value="#FF37474F" />
+                        <Setter Property="Background" Value="#FFF0F4F8" />
+                        <Setter Property="BorderBrush" Value="#FFB0BEC5" />
+                        <Setter Property="BorderThickness" Value="1" />
+                        <Setter Property="Cursor" Value="Hand" />
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ToggleButton">
+                                    <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="4">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="bd" Property="Background" Value="{StaticResource NeutralBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsChecked" Value="True">
+                                            <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBrush}" />
+                                            <Setter Property="Foreground" Value="White" />
+                                            <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentHoverBrush}" />
+                                        </Trigger>
+                                        <Trigger Property="IsEnabled" Value="False">
+                                            <Setter TargetName="bd" Property="Background" Value="#FFECEFF1" />
+                                            <Setter Property="Foreground" Value="#FFB0BEC5" />
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </Grid.Resources>
+
+                <ListView x:Name="ItemsList" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" IsSynchronizedWithCurrentItem="True"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListView.ItemContainerStyle>
+                        <Style TargetType="ListViewItem">
+                            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                        </Style>
+                    </ListView.ItemContainerStyle>
+                    <ListView.View>
+                        <GridView>
+                            <!-- Current state display (centered) -->
+                            <GridViewColumn Width="60" Header="State">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding State}" HorizontalAlignment="Center" TextAlignment="Center" VerticalAlignment="Center" FontWeight="Bold" FontSize="16" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+
+                            <!-- Change buttons -->
+                            <GridViewColumn Width="110" Header="Change">
+                                <GridViewColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Grid HorizontalAlignment="Stretch" VerticalAlignment="Center">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <ToggleButton Style="{StaticResource StateToggleStyle}" IsChecked="{Binding State, Converter={StaticResource CharEq}, ConverterParameter='-', Mode=OneWay}" Click="StateMinus_Click" ToolTip="Set to '-'">-</ToggleButton>
+                                                <ToggleButton Style="{StaticResource StateToggleStyle}" IsChecked="{Binding State, Converter={StaticResource CharEq}, ConverterParameter='+', Mode=OneWay}" Click="StatePlus_Click" ToolTip="Set to '+'">+</ToggleButton>
+                                                <ToggleButton Style="{StaticResource StateToggleStyle}" IsChecked="{Binding State, Converter={StaticResource CharEq}, ConverterParameter='T', Mode=OneWay}" Click="StateT_Click" ToolTip="Set to 'T'">T</ToggleButton>
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </GridViewColumn.CellTemplate>
+                            </GridViewColumn>
+
+                            <GridViewColumn Width="60" Header="ID" DisplayMemberBinding="{Binding Id}"/>
+                            <GridViewColumn Width="120" Header="Category" DisplayMemberBinding="{Binding Category}"/>
+                            <GridViewColumn x:Name="NameColumn" Width="250" Header="Name" DisplayMemberBinding="{Binding Name}"/>
+                        </GridView>
+                    </ListView.View>
+                </ListView>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

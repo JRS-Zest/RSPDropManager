@@ -1,0 +1,11 @@
+<Application x:Class="RSPDropManagerApp.App"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Application.Resources>
+        <!-- Centralized brushes for easy theming -->
+        <SolidColorBrush x:Key="ButtonBrush" Color="#FF1F4F8A" />
+        <SolidColorBrush x:Key="ButtonHoverBrush" Color="#FF163B65" />
+        <SolidColorBrush x:Key="ButtonDisabledBrush" Color="#FFB0BEC5" />
+        <SolidColorBrush x:Key="ButtonDisabledForegroundBrush" Color="#FFECEFF1" />
+    </Application.Resources>
+</Application>

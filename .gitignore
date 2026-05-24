@@ -1,0 +1,16 @@
+# Build artifacts
+**/bin/
+**/obj/
+
+# Publish outputs
+RSPDropManagerApp/publish/
+RSPどろっぷまねーじゃ/
+
+# User and IDE files
+.vs/
+.vscode/
+*.user
+*.suo
+
+# Logs
+*.log
